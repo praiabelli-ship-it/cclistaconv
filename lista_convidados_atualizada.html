@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lista de Convidados — Comandas</title>
+  <style>
+    :root{
+      --bg:#0b0b0b;
+      --accent:#f6c800;
+      --muted:#e6e6e6;
+      --card:#121212;
+      --danger:#ff4d4d;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{margin:0;background:var(--bg);color:var(--muted);padding:20px;}
+    h1{text-align:center;color:var(--accent);}    
+    .card{background:var(--card);padding:15px;border-radius:12px;margin-bottom:20px;}
+    label{display:block;margin-bottom:6px;color:var(--accent);}    
+    input{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#000;color:var(--muted);}    
+    button{background:var(--accent);color:#000;border:none;padding:12px;border-radius:10px;font-size:16px;font-weight:600;width:100%;margin-top:10px;cursor:pointer;}    
+    button.danger{background:var(--danger);color:#fff;}    
+    .list-item{background:#1a1a1a;padding:12px;border-radius:10px;margin-bottom:10px;}    
+    .footer{margin-top:20px;padding:15px;background:var(--card);border-radius:12px;text-align:center;font-size:18px;font-weight:700;color:var(--accent);}    
+    .search-box{margin-bottom:20px;}   
+  </style>
+</head>
+<body>
+  <h1>Lista de Convidados</h1>
+
+  <div class="card search-box">
+    <label>Pesquisar</label>
+    <input type="text" id="search" placeholder="Buscar por nome, telefone ou comanda...">
+  </div>
+
+  <div class="card">
+    <label>Comanda</label>
+    <input type="number" id="comanda">
+
+    <label>Quantidade</label>
+    <input type="number" id="quantidade">
+
+    <label>Nome</label>
+    <input type="text" id="nome">
+
+    <label>Telefone</label>
+    <input type="text" id="telefone">
+
+    <button onclick="addItem()">Adicionar</button>
+  </div>
+
+  <div id="lista"></div>
+
+  <div class="footer" id="footer-count">Total: 0 pessoas</div>
+
+  <button class="danger" onclick="resetList()">Resetar Lista</button>
+
+<script>
+let lista = JSON.parse(localStorage.getItem('guestList')) || [];
+
+function salvar(){ localStorage.setItem('guestList', JSON.stringify(lista)); }
+
+function atualizarFooter(){
+  let total = lista.reduce((acc, el) => acc + Number(el.quantidade), 0);
+  document.getElementById('footer-count').textContent = `Total: ${total} pessoas`;
+}
+
+function render(){
+  const box = document.getElementById('lista');
+  const search = document.getElementById('search').value.toLowerCase();
+
+  box.innerHTML = '';
+
+  lista
+    .filter(item =>
+      item.nome.toLowerCase().includes(search) ||
+      item.telefone.includes(search) ||
+      String(item.comanda).includes(search)
+    )
+    .forEach((item, i) =>{
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = `
+        <strong>Comanda:</strong> ${item.comanda}<br>
+        <strong>Nome:</strong> ${item.nome}<br>
+        <strong>Pessoas:</strong> ${item.quantidade}<br>
+        <strong>Telefone:</strong> ${item.telefone}<br>
+        <button class="danger" onclick="delItem(${i})">Excluir</button>
+      `;
+      box.appendChild(div);
+    });
+
+  atualizarFooter();
+}
+
+function addItem(){
+  const c = document.getElementById('comanda').value;
+  const q = document.getElementById('quantidade').value;
+  const n = document.getElementById('nome').value;
+  const t = document.getElementById('telefone').value;
+
+  if(!c || !q || !n) return alert('Preencha todos os campos.');
+
+  lista.push({ comanda:c, quantidade:q, nome:n, telefone:t });
+  salvar();
+  render();
+
+  document.getElementById('comanda').value='';
+  document.getElementById('quantidade').value='';
+  document.getElementById('nome').value='';
+  document.getElementById('telefone').value='';
+}
+
+function delItem(i){ lista.splice(i,1); salvar(); render(); }
+function resetList(){ if(confirm('Deseja apagar tudo?')){ lista=[]; salvar(); render(); } }
+
+document.getElementById('search').addEventListener('input', render);
+render();
+</script>
+
+</body>
+</html>
